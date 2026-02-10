@@ -1,65 +1,107 @@
-import Image from "next/image";
+import Map from "@/components/Map";
+import dynamic from "next/dynamic";
+import { Cormorant_Garamond } from "next/font/google";
+
+const explorerFont = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+});
+
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main
+      className={`min-h-screen bg-linear-to-b from-sky-100 via-sky-200 to-sky-400 text-sky-950 ${explorerFont.className}`}
+    >
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-10 px-4 py-10 md:px-8 lg:px-12 lg:py-16">
+        {/* Bandeau supérieur type carnet de bord */}
+        <header className="flex items-center justify-between rounded-3xl border border-sky-300/60 bg-sky-50/70 px-5 py-3 shadow-sm shadow-sky-900/10 backdrop-blur">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-sky-900/70">
+              Journal de navigation urbaine
+            </p>
+            <h1 className="text-xl font-semibold leading-tight text-sky-950">
+              Cartographie des toilettes – Yaoundé
+            </h1>
+          </div>
+          <div className="hidden text-right text-xs md:block">
+            <p className="uppercase tracking-[0.35em] text-sky-900/70">
+              Yaoundé, Cameroun
+            </p>
+            <p className="text-sky-900/70">3.848° N · 11.502° E</p>
+          </div>
+        </header>
+
+        <div className="flex flex-1 flex-col gap-10 lg:flex-row">
+          {/* Zone texte / héro */}
+          <section className="flex-1 space-y-6">
+            <p className="text-sm uppercase tracking-[0.4em] text-sky-950/70">
+              Cap sur les sanitaires
+            </p>
+            <h2 className="text-4xl font-semibold leading-tight md:text-5xl">
+              Une carte d&apos;explorateur pour la ville de Yaoundé.
+            </h2>
+            <p className="max-w-xl text-lg text-sky-950/80">
+              Visualise les points d&apos;intérêt sanitaires de la capitale
+              camerounaise comme un navigateur lit une carte maritime : claire,
+              précise, prête à guider chaque déplacement.
+            </p>
+
+            <div className="flex flex-wrap gap-4">
+              <button className="rounded-full bg-sky-800 px-7 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-sky-50 shadow-lg shadow-sky-900/40 transition hover:bg-sky-900">
+                Explorer la carte
+              </button>
+              <button className="rounded-full border border-sky-900/40 bg-sky-100/40 px-7 py-3 text-sm font-medium uppercase tracking-[0.18em] text-sky-950/90 shadow-sm shadow-sky-900/10 transition hover:bg-sky-100/80">
+                Consulter le journal de bord
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 text-sm text-sky-950/80 sm:grid-cols-3">
+              <div className="rounded-2xl border border-sky-300/60 bg-sky-100/60 px-4 py-3 shadow-sm shadow-sky-900/10">
+                <p className="text-[0.7rem] uppercase tracking-[0.3em] text-sky-900/60">
+                  Vue
+                </p>
+                <p className="text-sm font-semibold">
+                  Panorama urbain concentré sur Yaoundé.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-sky-300/60 bg-sky-100/60 px-4 py-3 shadow-sm shadow-sky-900/10">
+                <p className="text-[0.7rem] uppercase tracking-[0.3em] text-sky-900/60">
+                  Orientation
+                </p>
+                <p className="text-sm font-semibold">
+                  Coordonnées géographiques précises prêtes pour la navigation.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-sky-300/60 bg-sky-100/60 px-4 py-3 shadow-sm shadow-sky-900/10">
+                <p className="text-[0.7rem] uppercase tracking-[0.3em] text-sky-900/60">
+                  Mission
+                </p>
+                <p className="text-sm font-semibold">
+                  Base cartographique pour vos futures explorations de données.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Zone carte */}
+          <section className="flex-1">
+            <div className="relative rounded-3xl border border-sky-300/70 bg-sky-50/80 p-3 shadow-2xl shadow-sky-900/40 backdrop-blur">
+              <div className="pointer-events-none absolute inset-x-8 top-4 flex items-center justify-between text-[0.65rem] font-medium uppercase tracking-[0.25em] text-sky-900/70">
+                <span>Feuille de route</span>
+                <span>Yaoundé · OSM</span>
+              </div>
+              <div className="mt-8 overflow-hidden rounded-2xl">
+                <Map />
+              </div>
+            </div>
+            <p className="mt-3 text-right text-xs italic text-sky-950/80">
+              Carte centrée sur Yaoundé, Cameroun (3.848° N · 11.502° E).
+            </p>
+          </section>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
+
