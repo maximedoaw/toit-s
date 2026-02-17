@@ -1,11 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../lib/generated/prisma"
 }
 
@@ -14,96 +8,127 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
+enum Role {
   ADMIN
   AGENT
+  CITIZEN
 }
 
-enum ToiletStatus {
-  CLEAN
-  DIRTY
-  OUT_OF_ORDER
-  MAINTENANCE
+enum Criticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }
-
-enum ReportType {
-  DIRTY
-  NO_WATER
-  CLOGGED
-  BROKEN
-  SMELL
-}
-
-enum MaintenanceStatus {
-  PENDING
-  IN_PROGRESS
-  DONE
-}
-
-
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  role      UserRole
-  createdAt DateTime @default(now())
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          Role      @default(CITIZEN)
+  onboardingCompleted Boolean @default(false)
+  sessions      Session[]
+  accounts      Account[]
+  reports       Report[]  @relation("Reporter")
+  assignments   Report[]  @relation("AssignedAgent")
 
-  maintenances Maintenance[]
+  @@unique([email])
+  @@map("user")
 }
 
 model Toilet {
-  id              String   @id @default(uuid())
-  name            String
-  latitude        Float
-  longitude       Float
-  status          ToiletStatus
-  arrondissement String
-
-  reports         Report[]
-  maintenances    Maintenance[]
-  aiScores        AIScore[]
-
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id          String   @id @default(cuid())
+  name        String
+  latitude    Float
+  longitude   Float
+  district    String
+  status      String   @default("OPEN") // OPEN, CLOSED, MAINTENANCE
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  reports     Report[]
+  aiScore     AIScore?
 }
 
 model Report {
-  id        String      @id @default(uuid())
-  type      ReportType
-  severity  Int         @default(1)
-
-  toiletId String
-  toilet   Toilet     @relation(fields: [toiletId], references: [id])
-
-  createdAt DateTime   @default(now())
-}
-
-model Maintenance {
-  id        String   @id @default(uuid())
-
-  toiletId String
-  toilet   Toilet  @relation(fields: [toiletId], references: [id])
-
-  agentId  String
-  agent    User    @relation(fields: [agentId], references: [id])
-
-  status   MaintenanceStatus
-  notes    String?
-  cost     Float?
-
-  createdAt  DateTime @default(now())
-  finishedAt DateTime?
+  id              String      @id @default(cuid())
+  toiletId        String
+  toilet          Toilet      @relation(fields: [toiletId], references: [id])
+  userId          String?
+  user            User?       @relation("Reporter", fields: [userId], references: [id])
+  assignedAgentId String?
+  assignedAgent   User?       @relation("AssignedAgent", fields: [assignedAgentId], references: [id])
+  issueType       String      // DIRTY, CLOGGED, NO_WATER, BROKEN
+  description     String?
+  resolutionText  String?
+  adminFeedback   String?
+  aiSuggestions   String?
+  aiFinalFeedback String?
+  isArchived      Boolean     @default(false)
+  status          String      @default("PENDING") // PENDING, ASSIGNED, IN_PROGRESS, SUBMITTED, RESOLVED, REJECTED
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
 
 model AIScore {
-  id        String   @id @default(uuid())
+  id                 String      @id @default(cuid())
+  toiletId           String      @unique
+  toilet             Toilet      @relation(fields: [toiletId], references: [id])
+  hygieneScore       Float       // 0-100
+  criticalityLevel   Criticality
+  nextMaintenance    DateTime
+  recommendedActions String[]
+  predictionReliability Float    // 0-1
+  updatedAt          DateTime    @updatedAt
+}
 
-  toiletId String
-  toilet   Toilet  @relation(fields: [toiletId], references: [id])
-
-  score     Float
-  reason    String?
-
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
