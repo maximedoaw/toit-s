@@ -68,7 +68,7 @@ model Report {
   aiSuggestions   String?
   aiFinalFeedback String?
   isArchived      Boolean     @default(false)
-  status          String      @default("PENDING") // PENDING, ASSIGNED, IN_PROGRESS, SUBMITTED, RESOLVED, REJECTED
+  status          String      @default("PENDING") 
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 }
